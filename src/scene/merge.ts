@@ -20,6 +20,9 @@ export type MatKey =
   | 'algae'
   | 'iron'
   | 'thatch'
+  | 'sandstone'
+  | 'brick'
+  | 'herbWater'
 
 export interface Part {
   geo: THREE.BufferGeometry

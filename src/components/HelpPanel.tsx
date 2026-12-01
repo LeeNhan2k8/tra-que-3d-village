@@ -8,7 +8,7 @@ const DESKTOP = [
   ['Kéo chuột', 'Quay hướng nhìn'],
   ['Lăn chuột', 'Tiến gần / lùi xa (chế độ tham quan)'],
   ['Bấm vào luống rau', 'Gánh nước tới tưới'],
-  ['1 … 5', 'Nhảy tới điểm tham quan'],
+  ['1 … 8', 'Nhảy tới điểm tham quan'],
   ['F', 'Bật / tắt bảng hiệu năng'],
   ['M', 'Bật / tắt tiếng nền'],
   ['L', 'Đổi sáng sớm / hoàng hôn'],

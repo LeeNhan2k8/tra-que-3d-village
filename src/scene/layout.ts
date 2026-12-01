@@ -17,8 +17,16 @@ export const VILLAGE = {
   shoreZ: -26,
   waterY: -0.55,
   gateZ: 36,
+  /** Giếng đá Chăm thế kỷ XV — thân trên vuông, phần dưới tròn. */
   wellPos: [-27.5, 0, 6] as const,
+  /** Lăng Thượng thư Bộ binh Nguyễn Điển, cách giếng vài chục mét. */
+  tombPos: [-27, 0, -13] as const,
+  /** Miếu Ngũ Hành Tiên Nương. */
+  shrinePos: [26.5, 0, -9] as const,
+  /** Nhà cổ, nay là homestay và nơi dạy nấu ăn. */
   housePos: [28, 0, 16] as const,
+  /** Nhà trải nghiệm: ngâm chân thảo mộc và lớp nấu ăn. */
+  pavilionPos: [26.5, 0, 27] as const,
   cansHome: [-24.5, 0, 1] as const,
   /** Nửa bề rộng trục bê tông chính từ cổng vào. */
   avenueHalfWidth: 1.4,
@@ -62,7 +70,54 @@ export interface Lane {
   length: number
 }
 
+/**
+ * Vùng có công trình — cỏ dại không mọc xuyên qua nền gạch hay sân đá.
+ * Mỗi mục là tâm và nửa kích thước theo X, Z.
+ */
+const PAVED: Array<[number, number, number, number]> = [
+  [VILLAGE.wellPos[0], VILLAGE.wellPos[2], 3.1, 3.1],
+  [VILLAGE.tombPos[0], VILLAGE.tombPos[2], 10.5, 10.5],
+  [VILLAGE.shrinePos[0], VILLAGE.shrinePos[2], 2.6, 2.6],
+  [VILLAGE.housePos[0], VILLAGE.housePos[2], 6.2, 6.6],
+  [VILLAGE.pavilionPos[0], VILLAGE.pavilionPos[2], 3.8, 4.6],
+  [0, VILLAGE.gateZ, 6, 2.5],
+]
+
+export function isPaved(x: number, z: number): boolean {
+  for (const [cx, cz, hx, hz] of PAVED) {
+    if (Math.abs(x - cx) <= hx && Math.abs(z - cz) <= hz) return true
+  }
+  return false
+}
+
 const lanes: Lane[] = []
+
+/** Cắt một luống thành các đoạn không chạm khuôn viên công trình nào. */
+function splitAroundPaved(
+  x: number,
+  centerZ: number,
+  length: number,
+): Array<{ z: number; length: number }> {
+  let spans: Array<[number, number]> = [[centerZ - length / 2, centerZ + length / 2]]
+
+  for (const [cx, cz, hx, hz] of PAVED) {
+    // Chừa thêm nửa mét cho khỏi sát rạt vào chân tường
+    if (Math.abs(x - cx) > hx + BED_WIDTH / 2 + 0.5) continue
+    const lo = cz - hz - 0.5
+    const hi = cz + hz + 0.5
+    const next: Array<[number, number]> = []
+    for (const [a, b] of spans) {
+      if (hi <= a || lo >= b) next.push([a, b])
+      else {
+        if (a < lo) next.push([a, lo])
+        if (hi < b) next.push([hi, b])
+      }
+    }
+    spans = next
+  }
+
+  return spans.map(([a, b]) => ({ z: (a + b) / 2, length: b - a }))
+}
 
 function buildBeds(): Bed[] {
   const beds: Bed[] = []
@@ -86,21 +141,25 @@ function buildBeds(): Bed[] {
           const x = side * (plotNear + BED_WIDTH / 2 + b * (BED_WIDTH + FURROW))
           // Mỗi vạt trồng một giống, đúng kiểu luân canh theo vạt
           const herb = HERBS[(p + (side > 0 ? 1 : 0) + (block.z > 0 ? 2 : 0)) % HERBS.length].id
-          // Khoảng 1/3 số luống đang được che: luống mới gieo thì phủ
-          // tàu dừa nước, luống rau non thì căng lưới đen
-          const roll = (id * 7 + p * 3) % 9
-          const cover: Cover = roll < 2 ? 'frond' : roll < 3 ? 'net' : 'none'
-          beds.push({
-            id,
-            x,
-            z: block.z,
-            width: BED_WIDTH,
-            length: block.length,
-            height: BED_HEIGHT,
-            herb,
-            cover,
-          })
-          id++
+
+          // Luống nào vướng khuôn viên công trình thì cắt thành đoạn né ra,
+          // chứ không chạy xuyên qua lăng mộ hay sân miếu.
+          for (const seg of splitAroundPaved(x, block.z, block.length)) {
+            if (seg.length < 2.5) continue
+            const roll = (id * 7 + p * 3) % 9
+            const cover: Cover = roll < 2 ? 'frond' : roll < 3 ? 'net' : 'none'
+            beds.push({
+              id,
+              x,
+              z: seg.z,
+              width: BED_WIDTH,
+              length: seg.length,
+              height: BED_HEIGHT,
+              herb,
+              cover,
+            })
+            id++
+          }
         }
         cursor += PLOT_WIDTH
       }

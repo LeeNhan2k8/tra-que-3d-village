@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { bambooMap } from '../textures/procedural'
-import { FIELD_EDGE, VILLAGE, buildFence, groundHeightAt } from './layout'
+import { FIELD_EDGE, VILLAGE, buildFence, groundHeightAt, isPaved } from './layout'
 import { applyWindSway, type WindUniforms } from '../shaders/windSway'
 import type { Quality } from '../store'
 
@@ -395,6 +395,7 @@ function WeedTufts({ count, uniforms }: { count: number; uniforms: WindUniforms 
 
       // Không mọc trên luống, trên lối bê tông, hay giữa trục chính
       if (groundHeightAt(x, z) > 0) continue
+      if (isPaved(x, z)) continue
       if (Math.abs(x) < VILLAGE.avenueHalfWidth + 0.5) continue
       // Thưa dần về phía ruộng, dày ở rìa làng nơi không ai cuốc
       const edgeness = Math.min(1, Math.abs(x) / FIELD_EDGE)

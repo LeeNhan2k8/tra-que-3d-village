@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { useFrame } from '@react-three/fiber'
 import {
   bambooMap,
+  brickMaps,
   stoneMaps,
   tileMap,
   wallMaps,
@@ -82,7 +83,7 @@ function TileRoof() {
   )
 }
 
-/** Gàu nước treo ở giếng, đung đưa nhẹ. */
+/** Gàu gỗ đặt trên sân đá bên giếng, vừa múc nước xong. */
 function WellBucket() {
   const ref = useRef<THREE.Group>(null)
   const wood = useMemo(woodMap, [])
@@ -91,9 +92,8 @@ function WellBucket() {
   useFrame(({ clock }) => {
     const g = ref.current
     if (!g) return
-    const t = clock.elapsedTime
-    g.rotation.z = Math.sin(t * 0.9) * 0.07
-    g.position.y = 1.86 + Math.sin(t * 0.9) * 0.012
+    // Gàu còn đầy nước nên chao rất khẽ, không đung đưa như treo lơ lửng
+    g.rotation.z = Math.sin(clock.elapsedTime * 0.7) * 0.015
   })
 
   const geo = useMemo(() => {
@@ -119,7 +119,7 @@ function WellBucket() {
   )
 
   return (
-    <group ref={ref} position={[wx, 1.86, wz]}>
+    <group ref={ref} position={[wx + 1.72, 0.28, wz + 0.5]}>
       <mesh geometry={geo.wood}>
         <meshStandardMaterial map={wood} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
       </mesh>
@@ -141,6 +141,7 @@ export function StaticVillage() {
   const stone = useMemo(stoneMaps, [])
   const wall = useMemo(wallMaps, [])
   const tile = useMemo(tileMap, [])
+  const brick = useMemo(brickMaps, [])
   const sign = useMemo(makeSignTexture, [])
 
   const merged = useMemo(() => mergeParts(villageStaticParts()), [])
@@ -180,6 +181,7 @@ export function StaticVillage() {
             map={stone.map}
             bumpMap={stone.bumpMap}
             bumpScale={0.5}
+            color="#c3bdae"
             roughness={0.9}
             metalness={0}
             side={THREE.DoubleSide}
@@ -224,9 +226,41 @@ export function StaticVillage() {
         </mesh>
       )}
 
+      {get('sandstone') && (
+        <mesh geometry={get('sandstone')} castShadow receiveShadow>
+          <meshStandardMaterial
+            map={stone.map}
+            bumpMap={stone.bumpMap}
+            bumpScale={0.3}
+            color="#9c998e"
+            roughness={0.82}
+            metalness={0}
+          />
+        </mesh>
+      )}
+
+      {get('brick') && (
+        <mesh geometry={get('brick')} receiveShadow>
+          <meshStandardMaterial
+            map={brick.map}
+            bumpMap={brick.bumpMap}
+            bumpScale={0.35}
+            color="#b0a99b"
+            roughness={0.94}
+            metalness={0}
+          />
+        </mesh>
+      )}
+
+      {get('herbWater') && (
+        <mesh geometry={get('herbWater')}>
+          <meshStandardMaterial color="#4a5f33" roughness={0.12} metalness={0.3} />
+        </mesh>
+      )}
+
       {get('thatch') && (
         <mesh geometry={get('thatch')} receiveShadow>
-          <meshStandardMaterial color="#8d7a46" roughness={0.95} metalness={0} />
+          <meshStandardMaterial color="#b49b5e" roughness={0.95} metalness={0} />
         </mesh>
       )}
 

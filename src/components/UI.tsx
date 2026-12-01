@@ -73,7 +73,7 @@ export function UI() {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toLowerCase()
-      if (k >= '1' && k <= '5') {
+      if (k >= '1' && k <= '9') {
         const i = Number(k) - 1
         if (i < HOTSPOTS.length) goTo(i)
       } else if (k === 'f') setState({ perfOn: !getState().perfOn })

@@ -11,18 +11,21 @@ nên không có request nào có thể 404 và trang mở gần như tức thì.
 
 ## Có gì trong làng
 
-| Điểm tham quan | Nội dung |
+Tám điểm tham quan, dựng theo các địa điểm có thật trong làng:
+
+| Điểm | Nội dung |
 |---|---|
 | **Cổng làng Trà Quế** | Vị trí làng, hơn 300 năm tuổi nghề, di sản văn hoá phi vật thể quốc gia (2022), danh hiệu UN Tourism (2024) |
-| **Luống rau & rong sông Đế Võng** | Cách bón rong hoàn toàn hữu cơ làm nên mùi thơm riêng của rau Trà Quế |
-| **Giếng nước cổ** | Tưới rau bằng tay, gánh nước bằng đôi thùng tre, động tác “tưới xoè” |
-| **Nhà cổ mái ngói âm dương** | Lối lợp ngói úp – ngửa, tường vôi vàng Hội An, món *Tam Hữu* |
-| **Đầm Trà Quế & Lễ hội Cầu Bông** | Nguồn rong bón ruộng và hội làng mùng 7 tháng Giêng |
+| **Luống rau & rong sông Đế Võng** | Rãnh 30 phân giữa hai luống, lối bê tông, cách bón rong hữu cơ, tấm che tàu dừa nước và lưới đen |
+| **Giếng đá Trà Quế** | Giếng Chăm khoảng thế kỷ XV — thân trên vuông, phần dưới tròn; tập quán gánh nước tưới rau |
+| **Lăng Thượng thư Nguyễn Điển** | Di tích cấp tỉnh (2008): khuôn viên 14,3 × 12,35 m, nấm mộ sa thạch xám, hai trụ biểu, hàng rào chấn song |
+| **Miếu Ngũ Hành Tiên Nương** | Tục thờ Nữ thần ở Trà Quế và Lễ hội Cầu Bông mùng 7 tháng Giêng |
+| **Nhà trải nghiệm** | “Một ngày làm nông dân”, ngâm chân nước lá, lớp nấu cao lầu / mì Quảng / Tam Hữu |
+| **Nhà cổ mái ngói âm dương** | Lối lợp ngói úp – ngửa, tường vôi vàng Hội An, nay nhiều căn làm homestay |
+| **Đầm Trà Quế** | Nguồn nước và nơi vớt rong bón ruộng |
 
 Trên các luống có bốn giống rau chính, mỗi giống một dáng lá và màu riêng:
 **húng quế**, **tía tô**, **rau răm** và **diếp cá**.
-
----
 
 ## Cách điều khiển
 
@@ -145,6 +148,9 @@ cụ thể đã nắn lại cho đúng thực tế thay vì dựng theo cảm t�
 | Che luống | **Tàu dừa nước** phủ luống mới gieo, **lưới đen** trên vòm tre cho rau non; xưa dùng nan tre đan thành tấm dài bằng luống |
 | Giàn tre | Vài giàn lợp lá nhô lên trong ruộng, cho bí bầu leo và tránh nắng |
 | Mùa nắng | Luống được đánh thấp hơn bờ rãnh để giữ ẩm |
+| Giếng đá | Giếng Chăm, thân trên vuông – phần dưới tròn, khoảng thế kỷ XV |
+| Lăng Nguyễn Điển | Khuôn viên 14,3 × 12,35 m, nấm mộ sa thạch 258 × 115 × 91 cm, hướng Tây Nam |
+| Cụm miếu | Thổ Thần, Thần Nông, Ngũ Hành Tiên Nương, Bà Yàng |
 
 ## Ghi chú về nội dung
 
