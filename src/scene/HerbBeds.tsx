@@ -67,19 +67,19 @@ function HerbSpecies({ spec, uniforms, quality }: SpeciesProps) {
   const spots = useMemo(() => {
     const beds = BEDS_BY_HERB[spec.id]
     // Rau Trà Quế trồng dày, luống gần như phủ kín lá
-    const step = quality === 'high' ? 0.3 : 0.44
+    const step = quality === 'high' ? 0.26 : 0.36
     const out: Array<[number, number, number]> = []
     for (const bed of beds) {
-      const cols = Math.max(2, Math.floor((bed.width - 0.5) / step))
+      const cols = Math.max(2, Math.floor((bed.width - 0.28) / step))
       const rows = Math.max(2, Math.floor((bed.length - 0.6) / step))
-      const dx = (bed.width - 0.5) / (cols - 1)
+      const dx = (bed.width - 0.28) / (cols - 1)
       const dz = (bed.length - 0.6) / (rows - 1)
       for (let c = 0; c < cols; c++) {
         for (let r = 0; r < rows; r++) {
           const jx = Math.sin((c * 17.3 + r * 7.1 + bed.id) * 1.37) * dx * 0.3
           const jz = Math.cos((c * 11.7 + r * 13.9 + bed.id) * 1.91) * dz * 0.3
           out.push([
-            bed.x - (bed.width - 0.5) / 2 + c * dx + jx,
+            bed.x - (bed.width - 0.28) / 2 + c * dx + jx,
             bed.height,
             bed.z - (bed.length - 0.6) / 2 + r * dz + jz,
           ])

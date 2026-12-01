@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useFrame } from '@react-three/fiber'
 import {
   bambooMap,
@@ -100,16 +101,18 @@ function WellBucket() {
     const base = new THREE.CircleGeometry(0.17, 12)
     base.rotateX(-Math.PI / 2)
     base.translate(0, -0.13, 0)
+    const wood = mergeGeometries([body, base], false)!
+    body.dispose()
+    base.dispose()
     const hoop = new THREE.TorusGeometry(0.19, 0.012, 5, 12)
     hoop.rotateX(Math.PI / 2)
     hoop.translate(0, 0.16, 0)
-    return { body, base, hoop }
+    return { wood, hoop }
   }, [])
 
   useEffect(
     () => () => {
-      geo.body.dispose()
-      geo.base.dispose()
+      geo.wood.dispose()
       geo.hoop.dispose()
     },
     [geo],
@@ -117,11 +120,8 @@ function WellBucket() {
 
   return (
     <group ref={ref} position={[wx, 1.86, wz]}>
-      <mesh geometry={geo.body}>
+      <mesh geometry={geo.wood}>
         <meshStandardMaterial map={wood} roughness={0.85} metalness={0} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={geo.base}>
-        <meshStandardMaterial map={wood} roughness={0.85} metalness={0} />
       </mesh>
       <mesh geometry={geo.hoop}>
         <meshStandardMaterial color="#4a4035" roughness={0.9} metalness={0.2} />
@@ -224,14 +224,20 @@ export function StaticVillage() {
         </mesh>
       )}
 
+      {get('thatch') && (
+        <mesh geometry={get('thatch')} receiveShadow>
+          <meshStandardMaterial color="#8d7a46" roughness={0.95} metalness={0} />
+        </mesh>
+      )}
+
       {get('algae') && (
-        <mesh geometry={get('algae')} castShadow>
+        <mesh geometry={get('algae')}>
           <meshStandardMaterial color="#3f6b35" roughness={0.58} metalness={0} />
         </mesh>
       )}
 
       {/* Biển tên làng dùng texture riêng nên đứng một mình */}
-      <mesh position={[0, 3.62, VILLAGE.gateZ]} castShadow>
+      <mesh position={[0, 3.62, VILLAGE.gateZ]}>
         <boxGeometry args={[5.6, 1.4, 0.12]} />
         <meshStandardMaterial map={sign} roughness={0.7} metalness={0} />
       </mesh>

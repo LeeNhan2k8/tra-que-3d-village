@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { bambooMap } from '../textures/procedural'
-import { VILLAGE, buildFence } from './layout'
+import { FIELD_EDGE, VILLAGE, buildFence, groundHeightAt } from './layout'
 import { applyWindSway, type WindUniforms } from '../shaders/windSway'
 import type { Quality } from '../store'
 
@@ -88,7 +88,7 @@ function BambooFence() {
 
   return (
     <group name="hang-rao">
-      <instancedMesh ref={ref} args={[postGeo, undefined, posts.length]} castShadow raycast={() => {}}>
+      <instancedMesh ref={ref} args={[postGeo, undefined, posts.length]} raycast={() => {}}>
         <meshStandardMaterial map={bamboo} roughness={0.84} metalness={0} />
       </instancedMesh>
       <instancedMesh ref={railRef} args={[railGeo, undefined, rails.length]} raycast={() => {}}>
@@ -334,12 +334,97 @@ function BambooGroves({ count, uniforms }: { count: number; uniforms: WindUnifor
 
   return (
     <group name="bui-tre">
-      <instancedMesh ref={culmRef} args={[culmGeo, undefined, count]} castShadow raycast={() => {}}>
+      <instancedMesh ref={culmRef} args={[culmGeo, undefined, count]} raycast={() => {}}>
         <meshStandardMaterial map={bamboo} roughness={0.8} metalness={0} />
       </instancedMesh>
       <instancedMesh ref={leafRef} args={[leafGeo, leafMat, count * 4]} raycast={() => {}} />
     </group>
   )
+}
+
+/**
+ * Cỏ dại mọc trên khoảng đất trống giữa ruộng và hàng rào. Không có nó,
+ * nền làng chỉ là một mảng màu phẳng lì — thứ trông giả nhất trong cảnh.
+ */
+function WeedTufts({ count, uniforms }: { count: number; uniforms: WindUniforms }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+
+  const geo = useMemo(() => {
+    // Một búi gồm ba phiến lá bắt chéo, đủ để nhìn từ mọi hướng
+    const parts: THREE.BufferGeometry[] = []
+    for (let i = 0; i < 3; i++) {
+      const blade = new THREE.PlaneGeometry(0.26, 0.44, 1, 3)
+      blade.translate(0, 0.22, 0)
+      blade.rotateY((i * Math.PI) / 3)
+      parts.push(blade)
+    }
+    const merged = mergeGeometries(parts, false)!
+    parts.forEach((p) => p.dispose())
+    return merged
+  }, [])
+
+  const material = useMemo(() => {
+    const mat = new THREE.MeshStandardMaterial({
+      color: '#7f9a51',
+      roughness: 0.88,
+      metalness: 0,
+      side: THREE.DoubleSide,
+    })
+    applyWindSway(mat, uniforms, 0.44, 'weed')
+    return mat
+  }, [uniforms])
+
+  useLayoutEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const m = new THREE.Matrix4()
+    const q = new THREE.Quaternion()
+    const axis = new THREE.Vector3(0, 1, 0)
+    const p = new THREE.Vector3()
+    const s = new THREE.Vector3()
+    const c = new THREE.Color()
+    const b = VILLAGE.bounds
+    let n = 0
+
+    for (let i = 0; i < count * 3 && n < count; i++) {
+      const r1 = Math.sin(i * 12.9898) * 0.5 + 0.5
+      const r2 = Math.sin(i * 78.233) * 0.5 + 0.5
+      const r3 = Math.sin(i * 39.425) * 0.5 + 0.5
+      const x = b.minX + r1 * (b.maxX - b.minX)
+      const z = VILLAGE.shoreZ + 1 + r2 * (b.maxZ - VILLAGE.shoreZ - 2)
+
+      // Không mọc trên luống, trên lối bê tông, hay giữa trục chính
+      if (groundHeightAt(x, z) > 0) continue
+      if (Math.abs(x) < VILLAGE.avenueHalfWidth + 0.5) continue
+      // Thưa dần về phía ruộng, dày ở rìa làng nơi không ai cuốc
+      const edgeness = Math.min(1, Math.abs(x) / FIELD_EDGE)
+      if (r3 > 0.18 + edgeness * 0.85) continue
+
+      q.setFromAxisAngle(axis, r1 * Math.PI * 2)
+      p.set(x, 0, z)
+      const sc = 0.6 + r3 * 0.9
+      s.set(sc, sc * (0.7 + r2 * 0.7), sc)
+      mesh.setMatrixAt(n, m.compose(p, q, s))
+      c.setHSL(0.23 + r1 * 0.05, 0.26 + r2 * 0.2, 0.3 + r3 * 0.16)
+      mesh.setColorAt(n, c)
+      n++
+    }
+
+    mesh.count = n
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [count])
+
+  useEffect(
+    () => () => {
+      geo.dispose()
+      material.dispose()
+    },
+    [geo, material],
+  )
+
+  return <instancedMesh ref={ref} args={[geo, material, count]} raycast={() => {}} />
 }
 
 export function Vegetation({
@@ -355,6 +440,7 @@ export function Vegetation({
       <BambooFence />
       <ArecaPalms count={high ? 30 : 18} />
       <BambooGroves count={high ? 96 : 54} uniforms={uniforms} />
+      <WeedTufts count={high ? 2600 : 1100} uniforms={uniforms} />
     </group>
   )
 }

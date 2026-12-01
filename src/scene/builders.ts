@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { VILLAGE } from './layout'
+import { TRELLISES, VILLAGE } from './layout'
 import { withParent, type Part } from './merge'
 
 /**
@@ -229,9 +229,67 @@ function basketParts(): Part[] {
   return all
 }
 
+/* ---------------------- Giàn tre lợp lá cho bí, bầu ---------------------- */
+
+/**
+ * Tư liệu di sản Hội An mô tả trong ruộng thỉnh thoảng nhô lên vài trụ tre
+ * với giàn lợp lá — vừa cho bí bầu leo, vừa là chỗ tránh nắng.
+ */
+function trellisParts(): Part[] {
+  const all: Part[] = []
+  const W = 3.2
+  const D = 2.4
+  const H = 1.95
+
+  for (const t of TRELLISES) {
+    const parts: Part[] = []
+    // Bốn trụ tre chôn ở bốn góc
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        parts.push({
+          geo: new THREE.CylinderGeometry(0.05, 0.065, H, 7),
+          mat: 'bamboo',
+          pos: [(sx * W) / 2, H / 2, (sz * D) / 2],
+        })
+      }
+    }
+    // Hai xà dọc và ba xà ngang tạo mặt giàn
+    for (const sz of [-1, 1]) {
+      parts.push({
+        geo: new THREE.CylinderGeometry(0.04, 0.04, W, 6),
+        mat: 'bamboo',
+        pos: [0, H, (sz * D) / 2],
+        rot: [0, 0, Math.PI / 2],
+      })
+    }
+    for (const f of [-0.5, 0, 0.5]) {
+      parts.push({
+        geo: new THREE.CylinderGeometry(0.032, 0.032, D, 6),
+        mat: 'bamboo',
+        pos: [f * W, H + 0.05, 0],
+        rot: [Math.PI / 2, 0, 0],
+      })
+    }
+    // Mái lá phủ lưa thưa trên giàn, cùng dây bí leo bám
+    parts.push({
+      geo: new THREE.BoxGeometry(W * 1.04, 0.07, D * 1.04),
+      mat: 'thatch',
+      pos: [0, H + 0.13, 0],
+    })
+    all.push(...withParent(parts, [t.x, 0, t.z], t.rot))
+  }
+  return all
+}
+
 /** Toàn bộ hình học tĩnh của các công trình trong làng. */
 export function villageStaticParts(): Part[] {
-  return [...gateParts(), ...wellParts(), ...farmhouseParts(), ...basketParts()]
+  return [
+    ...gateParts(),
+    ...wellParts(),
+    ...farmhouseParts(),
+    ...basketParts(),
+    ...trellisParts(),
+  ]
 }
 
 /** Thông số mái ngói âm dương, dùng chung với InstancedMesh dựng mái. */

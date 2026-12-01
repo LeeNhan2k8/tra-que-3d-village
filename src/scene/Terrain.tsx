@@ -1,25 +1,33 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
-import { BEDS, VILLAGE } from './layout'
-import { brickMaps, groundMap, soilMaps } from '../textures/procedural'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { BEDS, COVERED_BEDS, VILLAGE, buildLanes } from './layout'
+import {
+  bambooMap,
+  concreteMaps,
+  frondMap,
+  groundMap,
+  netMap,
+  soilMaps,
+} from '../textures/procedural'
 
-/** Luống rau có mặt trên hẹp hơn chân, đúng dáng luống đánh bằng tay. */
+/** Luống rau: mặt trên hẹp hơn chân, đúng dáng luống vun bằng tay. */
 function makeBedGeometry(): THREE.BufferGeometry {
   const geo = new THREE.BoxGeometry(1, 1, 1)
   const pos = geo.attributes.position as THREE.BufferAttribute
   for (let i = 0; i < pos.count; i++) {
     if (pos.getY(i) > 0) {
-      pos.setX(i, pos.getX(i) * 0.8)
-      pos.setZ(i, pos.getZ(i) * 0.985)
+      pos.setX(i, pos.getX(i) * 0.84)
+      pos.setZ(i, pos.getZ(i) * 0.99)
     }
   }
   pos.needsUpdate = true
 
-  // Luống dài gấp ~8 lần bề ngang. UV mặc định của box trải 0→1 trên cả
-  // hai chiều, nên không kéo giãn v thì vân đất bị bè ra dọc luống.
+  // Luống dài gấp nhiều lần bề ngang, nên phải kéo giãn v cho vân đất
+  // khỏi bị bè ra dọc luống.
   const uv = geo.attributes.uv as THREE.BufferAttribute
-  for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 8)
+  for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 14)
   uv.needsUpdate = true
 
   geo.computeVertexNormals()
@@ -27,73 +35,43 @@ function makeBedGeometry(): THREE.BufferGeometry {
   return geo
 }
 
-interface Rect {
-  x0: number
-  x1: number
-  z0: number
-  z1: number
-}
-
-const TILE = 0.62
-const PITCH = 0.66
-
-/** Các dải lối đi lát gạch: trục chính, lối ngang, và khe giữa từng luống. */
-function pathRects(): Rect[] {
-  const rects: Rect[] = [
-    // Trục chính từ cổng làng chạy vào tới bờ đầm
-    { x0: -2.45, x1: 2.45, z0: VILLAGE.shoreZ, z1: VILLAGE.gateZ + 3 },
-    // Lối ngang chia hai khối ruộng
-    { x0: -23.4, x1: -2.45, z0: -2.4, z1: 3.6 },
-    { x0: 2.45, x1: 23.4, z0: -2.4, z1: 3.6 },
-  ]
-  const blocks = [
-    { z0: -22.5, z1: -2.6 },
-    { z0: 3.8, z1: 24.2 },
-  ]
-  for (const side of [-1, 1]) {
-    // 5 khe giữa 6 luống, cộng thêm lối vòng ngoài cùng
-    for (let gap = 0; gap < 6; gap++) {
-      const cx = side * (5.3 + gap * 3.4)
-      for (const b of blocks) {
-        rects.push({ x0: cx - 0.55, x1: cx + 0.55, z0: b.z0, z1: b.z1 })
-      }
-    }
-  }
-  return rects
-}
-
 interface TerrainProps {
-  /** Bấm vào mặt luống để tưới rau. */
   onBedClick?: (e: ThreeEvent<MouseEvent>) => void
   onBedOver?: (over: boolean) => void
 }
 
 export function Terrain({ onBedClick, onBedOver }: TerrainProps) {
   const bedRef = useRef<THREE.InstancedMesh>(null)
-  const tileRef = useRef<THREE.InstancedMesh>(null)
+  const laneRef = useRef<THREE.InstancedMesh>(null)
+  const frondRef = useRef<THREE.InstancedMesh>(null)
+  const netRef = useRef<THREE.InstancedMesh>(null)
+  const hoopRef = useRef<THREE.InstancedMesh>(null)
 
   const bedGeo = useMemo(makeBedGeometry, [])
-  const tileGeo = useMemo(() => new THREE.BoxGeometry(TILE, 0.055, TILE), [])
+  const laneGeo = useMemo(() => new THREE.BoxGeometry(1, 0.08, 1), [])
   const soil = useMemo(soilMaps, [])
   const ground = useMemo(groundMap, [])
-  const brick = useMemo(brickMaps, [])
+  const concrete = useMemo(concreteMaps, [])
+  const frond = useMemo(frondMap, [])
+  const net = useMemo(netMap, [])
+  const bamboo = useMemo(bambooMap, [])
 
-  const tiles = useMemo(() => {
-    const out: Array<[number, number]> = []
-    for (const r of pathRects()) {
-      const cols = Math.max(1, Math.round((r.x1 - r.x0) / PITCH))
-      const rows = Math.max(1, Math.round((r.z1 - r.z0) / PITCH))
-      for (let c = 0; c < cols; c++) {
-        for (let k = 0; k < rows; k++) {
-          const x = r.x0 + (c + 0.5) * ((r.x1 - r.x0) / cols)
-          const z = r.z0 + (k + 0.5) * ((r.z1 - r.z0) / rows)
-          // Lối ngang nhường chỗ cho trục chính, tránh hai lớp gạch trùng nhau
-          if (r.z1 - r.z0 < 7 && Math.abs(x) < 2.5) continue
-          out.push([x, z])
-        }
-      }
+  const lanes = useMemo(buildLanes, [])
+  const fronds = useMemo(() => COVERED_BEDS.filter((b) => b.cover === 'frond'), [])
+  const nets = useMemo(() => COVERED_BEDS.filter((b) => b.cover === 'net'), [])
+
+  // Tấm che nằm ngang, hơi võng xuống giữa như lá thật phủ trên luống
+  const coverGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, 1, 4, 10)
+    const pos = g.attributes.position as THREE.BufferAttribute
+    for (let i = 0; i < pos.count; i++) {
+      const u = pos.getX(i)
+      pos.setZ(i, (0.25 - u * u) * 0.5)
     }
-    return out
+    pos.needsUpdate = true
+    g.rotateX(-Math.PI / 2)
+    g.computeVertexNormals()
+    return g
   }, [])
 
   useLayoutEffect(() => {
@@ -104,11 +82,9 @@ export function Terrain({ onBedClick, onBedOver }: TerrainProps) {
     const p = new THREE.Vector3()
     const s = new THREE.Vector3()
     BEDS.forEach((bed, i) => {
-      // Lệch nhẹ mỗi luống để ruộng không trông như copy-paste
-      const jitter = Math.sin(bed.id * 12.9898) * 0.06
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), jitter * 0.1)
+      const jitter = Math.sin(bed.id * 12.9898) * 0.03
       p.set(bed.x, 0, bed.z)
-      s.set(bed.width + jitter, bed.height, bed.length)
+      s.set(bed.width + jitter, bed.height + jitter * 0.4, bed.length)
       mesh.setMatrixAt(i, m.compose(p, q, s))
     })
     mesh.instanceMatrix.needsUpdate = true
@@ -116,52 +92,118 @@ export function Terrain({ onBedClick, onBedOver }: TerrainProps) {
   }, [])
 
   useLayoutEffect(() => {
-    const mesh = tileRef.current
+    const mesh = laneRef.current
     if (!mesh) return
     const m = new THREE.Matrix4()
     const q = new THREE.Quaternion()
-    const axis = new THREE.Vector3(0, 1, 0)
     const p = new THREE.Vector3()
     const s = new THREE.Vector3()
-    tiles.forEach(([x, z], i) => {
-      const r = Math.sin(i * 78.233) * 0.5 + 0.5
-      // Lối cũ nên mảng nào cũng lệch và lún một chút
-      q.setFromAxisAngle(axis, (r - 0.5) * 0.07)
-      p.set(x + (r - 0.5) * 0.03, 0.026 - r * 0.014, z + (r - 0.5) * 0.03)
-      s.set(1, 1, 1)
+    lanes.forEach((lane, i) => {
+      p.set(lane.x, 0.04, lane.z)
+      s.set(lane.width, 1, lane.length)
       mesh.setMatrixAt(i, m.compose(p, q, s))
     })
     mesh.instanceMatrix.needsUpdate = true
     mesh.computeBoundingSphere()
-  }, [tiles])
+  }, [lanes])
+
+  // Hai kiểu che dùng chung cách đặt, chỉ khác độ cao và vật liệu
+  const placeCovers = (mesh: THREE.InstancedMesh | null, beds: typeof BEDS, lift: number) => {
+    if (!mesh) return
+    const m = new THREE.Matrix4()
+    const q = new THREE.Quaternion()
+    const p = new THREE.Vector3()
+    const s = new THREE.Vector3()
+    beds.forEach((bed, i) => {
+      p.set(bed.x, bed.height + lift, bed.z)
+      s.set(bed.width * 1.18, 1, bed.length * 0.97)
+      mesh.setMatrixAt(i, m.compose(p, q, s))
+    })
+    mesh.count = beds.length
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }
+
+  useLayoutEffect(() => placeCovers(frondRef.current, fronds, 0.1), [fronds])
+  useLayoutEffect(() => placeCovers(netRef.current, nets, 0.44), [nets])
+
+  // Vòm tre uốn cắm hai mép luống, đỡ tấm lưới bên trên
+  const hoops = useMemo(() => {
+    const out: Array<[number, number, number]> = []
+    for (const bed of nets) {
+      const count = Math.max(2, Math.round(bed.length / 2.6))
+      for (let i = 0; i < count; i++) {
+        const t = (i + 0.5) / count
+        out.push([bed.x, bed.height, bed.z - bed.length / 2 + t * bed.length])
+      }
+    }
+    return out
+  }, [nets])
+
+  useLayoutEffect(() => {
+    const mesh = hoopRef.current
+    if (!mesh) return
+    const m = new THREE.Matrix4()
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)
+    const p = new THREE.Vector3()
+    const s = new THREE.Vector3(1, 1, 1)
+    hoops.forEach(([x, y, z], i) => {
+      p.set(x, y, z)
+      mesh.setMatrixAt(i, m.compose(p, q, s))
+    })
+    mesh.count = hoops.length
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [hoops])
+
+  const groundGeo = useMemo(() => {
+    const flat = new THREE.PlaneGeometry(220, 220).rotateX(-Math.PI / 2)
+    const bank = new THREE.PlaneGeometry(220, 3.4)
+      .rotateX(-Math.PI / 2 + 0.26)
+      .translate(0, -0.28, VILLAGE.shoreZ - 1.1)
+    const merged = mergeGeometries([flat, bank], false)!
+    flat.dispose()
+    bank.dispose()
+    return merged
+  }, [])
+
+  const hoopGeo = useMemo(() => {
+    const g = new THREE.TorusGeometry(0.72, 0.016, 5, 14, Math.PI)
+    g.scale(1, 0.62, 1)
+    return g
+  }, [])
 
   useEffect(
     () => () => {
       bedGeo.dispose()
-      tileGeo.dispose()
+      laneGeo.dispose()
+      coverGeo.dispose()
+      hoopGeo.dispose()
+      groundGeo.dispose()
     },
-    [bedGeo, tileGeo],
+    [bedGeo, laneGeo, coverGeo, hoopGeo, groundGeo],
   )
 
   return (
     <group>
-      {/* Nền đất chung của làng */}
-      <mesh rotation-x={-Math.PI / 2} position-y={0} receiveShadow>
-        <planeGeometry args={[220, 220]} />
+      {/* Nền đất của làng (cũng là mặt rãnh 30 phân giữa các luống) và bờ
+          đầm thoải xuống nước — cùng một vật liệu nên gộp làm một lượt vẽ */}
+      <mesh geometry={groundGeo} receiveShadow>
         <meshStandardMaterial map={ground} roughness={0.95} metalness={0} />
       </mesh>
 
-      {/* Bờ đầm thoải xuống mặt nước */}
-      <mesh
-        position={[0, -0.28, VILLAGE.shoreZ - 1.1]}
-        rotation-x={-Math.PI / 2 + 0.26}
-        receiveShadow
-      >
-        <planeGeometry args={[220, 3.4]} />
-        <meshStandardMaterial map={ground} roughness={0.9} metalness={0} />
-      </mesh>
+      {/* Lối đi bê tông giữa các vạt ruộng */}
+      <instancedMesh ref={laneRef} args={[laneGeo, undefined, lanes.length]} receiveShadow>
+        <meshStandardMaterial
+          map={concrete.map}
+          bumpMap={concrete.bumpMap}
+          bumpScale={0.35}
+          roughness={0.92}
+          metalness={0}
+        />
+      </instancedMesh>
 
-      {/* 24 luống rau */}
+      {/* Luống rau */}
       <instancedMesh
         ref={bedRef}
         args={[bedGeo, undefined, BEDS.length]}
@@ -181,13 +223,42 @@ export function Terrain({ onBedClick, onBedOver }: TerrainProps) {
         />
       </instancedMesh>
 
-      {/* Lối đi lát gạch, gộp vào một lệnh vẽ duy nhất */}
-      <instancedMesh ref={tileRef} args={[tileGeo, undefined, tiles.length]} receiveShadow>
+      {/* Tàu dừa nước phủ luống mới gieo, che sương che mưa cho cây con */}
+      <instancedMesh
+        ref={frondRef}
+        args={[coverGeo, undefined, Math.max(1, fronds.length)]}
+        raycast={() => {}}
+      >
         <meshStandardMaterial
-          map={brick.map}
-          bumpMap={brick.bumpMap}
-          bumpScale={0.45}
+          map={frond}
+          alphaTest={0.4}
+          side={THREE.DoubleSide}
           roughness={0.88}
+          metalness={0}
+        />
+      </instancedMesh>
+
+      {/* Vòm tre đỡ lưới */}
+      <instancedMesh
+        ref={hoopRef}
+        args={[hoopGeo, undefined, Math.max(1, hoops.length)]}
+        raycast={() => {}}
+      >
+        <meshStandardMaterial map={bamboo} roughness={0.85} metalness={0} />
+      </instancedMesh>
+
+      {/* Lưới đen căng trên luống rau non */}
+      <instancedMesh
+        ref={netRef}
+        args={[coverGeo, undefined, Math.max(1, nets.length)]}
+        raycast={() => {}}
+      >
+        <meshStandardMaterial
+          map={net}
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          roughness={0.9}
           metalness={0}
         />
       </instancedMesh>

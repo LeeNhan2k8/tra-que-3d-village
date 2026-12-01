@@ -124,6 +124,145 @@ export const groundMap = () => makeTexture('ground', 512, groundPaint, 26, true)
 /* Gạch lối đi — gạch nung đỏ Quảng Nam, mạch vôi sáng                */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Lối đi bê tông đổ tại chỗ — đúng thứ chạy giữa các vạt ruộng Trà Quế,
+ * không phải gạch nung. Mặt bê tông chia ô bằng khe co giãn, mép mọc rêu
+ * và lấm tấm sỏi lộ ra sau nhiều năm người gánh nước đi qua.
+ */
+const SLAB_ROWS = 2
+const JOINT = 0.022
+
+const concretePaint: Painter = (data, size) => {
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size
+      const v = y / size
+
+      const rowF = v * SLAB_ROWS
+      const vIn = rowF - Math.floor(rowF)
+      const dJoint = Math.min(vIn, 1 - vIn, u, 1 - u)
+
+      const grit = fbm(u, v, 34, 3, 61)
+      const blotch = fbm(u, v, 6, 3, 23)
+      let [r, g, b] = mixHex('#9a978d', '#c6c3b6', clamp01(grit * 0.45 + blotch * 0.62))
+
+      // Khe co giãn giữa các tấm
+      if (dJoint < JOINT) {
+        const k = 1 - dJoint / JOINT
+        r += (96 - r) * k * 0.7
+        g += (94 - g) * k * 0.7
+        b += (86 - b) * k * 0.7
+      }
+
+      // Sỏi lộ ra ở chỗ mặt bê tông đã mòn
+      const pebble = worley(u, v, 16, 43)
+      if (pebble < 0.12) {
+        const k = 1 - pebble / 0.12
+        r += (168 - r) * k * 0.45
+        g += (160 - g) * k * 0.45
+        b += (142 - b) * k * 0.45
+      }
+
+      // Rêu bám mép lối, nơi nước tưới hay đọng
+      const edge = Math.min(u, 1 - u)
+      const moss = fbm(u, v, 11, 3, 97)
+      if (moss > 0.6 && edge < 0.22) {
+        const k = clamp01((moss - 0.6) / 0.4) * (1 - edge / 0.22)
+        r += (92 - r) * k * 0.6
+        g += (112 - g) * k * 0.6
+        b += (64 - b) * k * 0.6
+      }
+      px(data, (y * size + x) * 4, r, g, b)
+    }
+  }
+}
+
+const concreteBumpPaint: Painter = (data, size) => {
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size
+      const v = y / size
+      const vIn = v * SLAB_ROWS - Math.floor(v * SLAB_ROWS)
+      const dJoint = Math.min(vIn, 1 - vIn, u, 1 - u)
+      const h = dJoint < JOINT ? 0.15 : 0.7 + fbm(u, v, 34, 2, 61) * 0.3
+      gray(data, (y * size + x) * 4, h)
+    }
+  }
+}
+
+export const concreteMaps = () => ({
+  map: makeTexture('concrete', 256, concretePaint, 1, true),
+  bumpMap: makeTexture('concrete-bump', 256, concreteBumpPaint, 1, false),
+})
+
+/** Lưới đen che nắng căng trên luống rau non. */
+const netPaint: Painter = (data, size) => {
+  const cells = 26
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size
+      const v = y / size
+      const gx = Math.abs(((u * cells) % 1) - 0.5)
+      const gy = Math.abs(((v * cells) % 1) - 0.5)
+      // Sợi lưới mảnh, phần lớn diện tích là lỗ
+      const thread = gx > 0.36 || gy > 0.36
+      const shade = 0.5 + fbm(u, v, 20, 2, 13) * 0.3
+      px(
+        data,
+        (y * size + x) * 4,
+        40 * shade,
+        48 * shade,
+        42 * shade,
+        thread ? 232 : 54,
+      )
+    }
+  }
+}
+
+export const netMap = () => makeTexture('shade-net', 256, netPaint, 1, true)
+
+/** Tàu dừa nước phủ luống mới gieo — lá chét xếp hai bên sống lá. */
+const frondPaint: Painter = (data, size) => {
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size
+      const v = y / size
+      // Nhiều tàu lá xếp chéo cạnh nhau, mỗi tàu một sắc khô khác nhau
+      const skew = u + v * 0.14
+      const idx = Math.floor(skew * 6)
+      const blade = skew * 6 - idx
+      const rib = Math.abs(blade - 0.5)
+      const tone = ((idx * 5) % 7) / 7
+      const dry = fbm(u, v, 16, 3, 77 + idx * 11)
+
+      let [r, g, b] = mixHex('#5f6b33', '#c2b071', clamp01(tone * 0.55 + dry * 0.5))
+
+      // Lá chét: những vạch chéo nhỏ chạy từ sống lá ra hai mép
+      const leaflet = Math.abs(((v * 46 + (blade - 0.5) * 26) % 1) - 0.5)
+      if (leaflet > 0.34) {
+        const k = (leaflet - 0.34) / 0.16
+        r *= 1 - k * 0.3
+        g *= 1 - k * 0.28
+        b *= 1 - k * 0.24
+      }
+
+      // Sống lá sẫm, chạy dọc giữa mỗi tàu
+      if (rib < 0.045) {
+        const k = 1 - rib / 0.045
+        r += (84 - r) * k * 0.7
+        g += (72 - g) * k * 0.7
+        b += (42 - b) * k * 0.7
+      }
+
+      // Khe hở giữa hai tàu để lộ đất bên dưới
+      const gap = rib > 0.45 ? clamp01((rib - 0.45) / 0.05) : 0
+      px(data, (y * size + x) * 4, r, g, b, 255 - gap * 210)
+    }
+  }
+}
+
+export const frondMap = () => makeTexture('nipa-frond', 256, frondPaint, 1, true)
+
 /** Lối đi xây kiểu so le: mỗi hàng gạch lệch nửa viên so với hàng trên. */
 const BRICK_ROWS = 5
 const BRICK_COLS = 2

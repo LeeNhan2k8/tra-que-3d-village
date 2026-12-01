@@ -82,7 +82,7 @@ function buildRigParts(): Part[] {
     })
     parts.push({
       geo: new THREE.CylinderGeometry(0.1, 0.055, 0.1, 10),
-      mat: 'iron',
+      mat: 'rope',
       pos: at(side * 0.55, 0.12),
       rot: [0, 0, side * -1.05],
     })
@@ -223,11 +223,6 @@ export function WateringCans() {
         {rig.get('darkWater') && (
           <mesh geometry={rig.get('darkWater')}>
             <meshStandardMaterial color="#2f5f66" roughness={0.1} metalness={0.4} />
-          </mesh>
-        )}
-        {rig.get('iron') && (
-          <mesh geometry={rig.get('iron')}>
-            <meshStandardMaterial color="#6b5a34" roughness={0.85} metalness={0.12} />
           </mesh>
         )}
       </group>

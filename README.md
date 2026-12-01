@@ -58,7 +58,7 @@ Trên các luống có bốn giống rau chính, mỗi giống một dáng lá v
 **Những điểm đáng nói về hiệu năng**
 
 - **Gộp lệnh vẽ.** Mọi thứ lặp lại đều dùng `THREE.InstancedMesh`: hàng nghìn bụi rau,
-  gạch lối đi, cọc rào tre, cây cau, bụi tre, ngói âm dương. Hình học tĩnh của cổng làng,
+  cỏ dại, tấm che luống, cọc rào tre, cây cau, bụi tre, ngói âm dương. Hình học tĩnh của cổng làng,
   giếng, nhà cổ và rổ rong được gộp sẵn theo vật liệu (`src/scene/merge.ts`), nên cả bốn
   công trình chỉ còn một nhúm lệnh vẽ thay vì gần một trăm.
   Kết quả: **khoảng 35–50 lệnh vẽ** cho toàn cảnh.
@@ -69,7 +69,7 @@ Trên các luống có bốn giống rau chính, mỗi giống một dáng lá v
   tưới chỉ đổi ba uniform (`src/shaders/spray.ts`).
 - **Lá ướt.** Sau khi tưới, lá quanh điểm vừa tưới giảm độ nhám và sẫm lại rồi khô dần
   trong 7 giây — xử lý trong fragment shader, không đụng tới CPU.
-- **Texture sinh tạo.** Đất cát pha, gạch nung, tường vôi, ngói, tre, đá, rong và cả bốn
+- **Texture sinh tạo.** Đất cát pha, bê tông, tường vôi, ngói, tre, đá, lưới che, tàu dừa nước, rong và cả bốn
   kiểu lá đều vẽ bằng Canvas 2D lúc khởi động (`src/textures/`).
 - **Tiếng nền tổng hợp.** Gió, lá xào xạc và nước vỗ bờ dựng từ nhiễu hồng qua chuỗi bộ lọc
   Web Audio, điều biến bằng LFO (`src/audio/ambience.ts`).
@@ -131,6 +131,20 @@ Sau đó đẩy mã lên là xong — địa chỉ trang sẽ hiện trong tab *
 > `https://<tên-tài-khoản>.github.io/<tên-repo>/`.
 
 ---
+
+## Dựng theo tư liệu nào
+
+Mô hình bám theo mô tả trong tài liệu của Trung tâm Quản lý Bảo tồn Di sản Hội An
+về tri thức dân gian trồng rau ở Trà Quế, cùng các bài mô tả thực địa. Mấy điểm
+cụ thể đã nắn lại cho đúng thực tế thay vì dựng theo cảm tính:
+
+| Chi tiết | Theo tư liệu |
+|---|---|
+| Khe giữa hai luống | **≈ 30 phân**, là rãnh đất để đặt chân, không phải lối đi |
+| Lối đi trong làng | Dải **bê tông** hẹp giữa các vạt ruộng — không phải gạch nung |
+| Che luống | **Tàu dừa nước** phủ luống mới gieo, **lưới đen** trên vòm tre cho rau non; xưa dùng nan tre đan thành tấm dài bằng luống |
+| Giàn tre | Vài giàn lợp lá nhô lên trong ruộng, cho bí bầu leo và tránh nắng |
+| Mùa nắng | Luống được đánh thấp hơn bờ rãnh để giữ ẩm |
 
 ## Ghi chú về nội dung
 
