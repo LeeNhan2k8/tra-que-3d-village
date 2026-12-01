@@ -1,0 +1,59 @@
+name: Xây dựng và triển khai lên GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Cho phép chạy tay từ tab Actions
+  workflow_dispatch:
+
+# Quyền tối thiểu để workflow đẩy được bản dựng lên Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Nếu có nhiều lần đẩy liên tiếp thì chỉ giữ lần mới nhất,
+# nhưng không huỷ một lần triển khai đang chạy dở.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Xây dựng
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cài gói phụ thuộc
+        run: npm ci
+
+      - name: Kiểm tra kiểu và dựng bản production
+        run: npm run build
+
+      - name: Cấu hình Pages
+        uses: actions/configure-pages@v5
+
+      - name: Đóng gói thư mục dist
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Triển khai
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Đưa lên GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
