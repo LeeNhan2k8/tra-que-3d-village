@@ -38,13 +38,11 @@ jobs:
       - name: Kiểm tra kiểu và dựng bản production
         run: npm run build
 
+      # Cần bật Pages một lần trong Settings → Pages → Source: GitHub Actions.
+      # Tham số `enablement: true` không thay được thao tác đó: GITHUB_TOKEN
+      # mặc định không được phép tạo site Pages.
       - name: Cấu hình Pages
         uses: actions/configure-pages@v5
-        with:
-          # Tự bật Pages cho repo nếu chủ repo chưa bật tay trong Settings,
-          # nhờ quyền `pages: write` khai báo ở trên. Không có dòng này thì
-          # lần chạy đầu tiên trên một repo mới sẽ hỏng ở đúng bước này.
-          enablement: true
 
       - name: Đóng gói thư mục dist
         uses: actions/upload-pages-artifact@v3
