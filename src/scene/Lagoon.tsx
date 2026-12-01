@@ -60,14 +60,15 @@ function AlgaePatches({ count }: { count: number }) {
 function Reeds({ count, uniforms }: { count: number; uniforms: WindUniforms }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const geo = useMemo(() => {
-    const blade = new THREE.PlaneGeometry(0.07, 1.5, 1, 4)
+    // Lá to bản hơn thì mép đầm ra bụi cỏ lác, chứ 7 cm chỉ ra que đen
+    const blade = new THREE.PlaneGeometry(0.17, 1.5, 1, 4)
     blade.translate(0, 0.75, 0)
     return blade
   }, [])
 
   const material = useMemo(() => {
     const mat = new THREE.MeshStandardMaterial({
-      color: '#6f8a46',
+      color: '#8aa85c',
       roughness: 0.8,
       metalness: 0,
       side: THREE.DoubleSide,
@@ -93,7 +94,7 @@ function Reeds({ count, uniforms }: { count: number; uniforms: WindUniforms }) {
       const h = 0.6 + r2 * 0.75
       s.set(0.8 + r1 * 0.6, h, 1)
       mesh.setMatrixAt(i, m.compose(p, q, s))
-      c.setHSL(0.22 + r1 * 0.05, 0.3 + r2 * 0.2, 0.3 + r2 * 0.14)
+      c.setHSL(0.22 + r1 * 0.05, 0.28 + r2 * 0.18, 0.4 + r2 * 0.16)
       mesh.setColorAt(i, c)
     }
     mesh.instanceMatrix.needsUpdate = true
