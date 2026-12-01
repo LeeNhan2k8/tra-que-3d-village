@@ -157,13 +157,43 @@ export function Terrain({ onBedClick, onBedOver }: TerrainProps) {
   }, [hoops])
 
   const groundGeo = useMemo(() => {
-    const flat = new THREE.PlaneGeometry(220, 220).rotateX(-Math.PI / 2)
-    const bank = new THREE.PlaneGeometry(220, 3.4)
-      .rotateX(-Math.PI / 2 + 0.26)
-      .translate(0, -0.28, VILLAGE.shoreZ - 1.1)
-    const merged = mergeGeometries([flat, bank], false)!
-    flat.dispose()
-    bank.dispose()
+    // Đất phải DỪNG LẠI ở bờ. Trước đây nó là một tấm 220×220 trải khắp,
+    // nằm cao hơn mặt nước 0,55 m, nên cả cái đầm bị chôn bên dưới và chỉ
+    // còn lòi ra hai mép thừa ở chân trời.
+    const nearDepth = 150
+    const near = new THREE.PlaneGeometry(260, nearDepth)
+      .rotateX(-Math.PI / 2)
+      .translate(0, 0, VILLAGE.shoreZ + nearDepth / 2)
+
+    // Bờ thoải từ mép đất xuống dưới mặt nước, đủ rộng để ra bãi cát
+    // chứ không thành bức tường dựng đứng
+    const bank = new THREE.PlaneGeometry(260, 6.4)
+      .rotateX(-Math.PI / 2 + 0.17)
+      .translate(0, -0.27, VILLAGE.shoreZ - 3.1)
+
+    // Bờ bên kia sông Đế Võng, để chân trời không chỉ là nước với trời
+    const farDepth = 90
+    const far = new THREE.PlaneGeometry(260, farDepth)
+      .rotateX(-Math.PI / 2)
+      .translate(0, -0.12, VILLAGE.shoreZ - 80 - farDepth / 2)
+    const farBank = new THREE.PlaneGeometry(260, 3)
+      .rotateX(-Math.PI / 2 - 0.34)
+      .translate(0, -0.42, VILLAGE.shoreZ - 79)
+
+    const merged = mergeGeometries([near, bank, far, farBank], false)!
+    ;[near, bank, far, farBank].forEach((g) => g.dispose())
+
+    // UV phẳng tính theo mét thật. Dùng UV mặc định của plane thì dải bờ
+    // sâu 6 m bị trải cùng số ô với tấm đất sâu 150 m, nên vân đất trên
+    // bờ bị nén lại thành vệt kẻ ngang.
+    const pos = merged.attributes.position as THREE.BufferAttribute
+    const uv = merged.attributes.uv as THREE.BufferAttribute
+    const METRES_PER_TILE = 9
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, pos.getX(i) / METRES_PER_TILE, pos.getZ(i) / METRES_PER_TILE)
+    }
+    uv.needsUpdate = true
+    merged.computeVertexNormals()
     return merged
   }, [])
 

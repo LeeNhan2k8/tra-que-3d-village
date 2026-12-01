@@ -271,8 +271,8 @@ export function StaticVillage() {
       )}
 
       {/* Biển tên làng dùng texture riêng nên đứng một mình */}
-      <mesh position={[0, 3.62, VILLAGE.gateZ]}>
-        <boxGeometry args={[5.6, 1.4, 0.12]} />
+      <mesh position={[0, 3.07, VILLAGE.gateZ + 0.26]}>
+        <boxGeometry args={[5.6, 1.25, 0.12]} />
         <meshStandardMaterial map={sign} roughness={0.7} metalness={0} />
       </mesh>
 

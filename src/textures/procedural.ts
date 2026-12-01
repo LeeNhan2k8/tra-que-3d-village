@@ -118,7 +118,7 @@ const groundPaint: Painter = (data, size) => {
   }
 }
 
-export const groundMap = () => makeTexture('ground', 512, groundPaint, 26, true)
+export const groundMap = () => makeTexture('ground', 512, groundPaint, 1, true)
 
 /* ------------------------------------------------------------------ */
 /* Gạch lối đi — gạch nung đỏ Quảng Nam, mạch vôi sáng                */

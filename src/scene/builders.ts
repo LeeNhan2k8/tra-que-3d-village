@@ -49,10 +49,11 @@ function gateParts(): Part[] {
     pos: [0, 3.95, 0],
     rot: [0, 0, Math.PI / 2],
   })
+  // Thanh giằng hạ xuống thấp, nhường khoảng giữa cho tấm biển
   parts.push({
     geo: new THREE.CylinderGeometry(0.09, 0.09, 9.2, 8),
     mat: 'bamboo',
-    pos: [0, 3.3, 0],
+    pos: [0, 2.05, 0],
     rot: [0, 0, Math.PI / 2],
   })
 
@@ -71,6 +72,15 @@ function gateParts(): Part[] {
     pos: [0, 5.03, 0],
     rot: [0, 0, Math.PI / 2],
   })
+
+  // Hai sợi dây treo tấm biển xuống từ dầm ngang
+  for (const sx of [-1.9, 1.9]) {
+    parts.push({
+      geo: new THREE.CylinderGeometry(0.018, 0.018, 0.46, 5),
+      mat: 'rope',
+      pos: [sx, 3.69, 0.26],
+    })
+  }
 
   return withParent(parts, [0, 0, VILLAGE.gateZ])
 }
