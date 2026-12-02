@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Tour ảo 3D Làng rau Trà Quế, Hội An — 100% hình học và vật liệu sinh tạo bằng code",
+  "description": "Tour ảo 3D Làng rau Trà Quế, Hội An — 100% hình học và vật liệu sinh tạo bằng code by Lee Nhan",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
