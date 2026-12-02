@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { HOTSPOTS } from '../data/hotspots'
 import { PRESETS } from '../scene/atmosphere'
 import { ambience } from '../audio/ambience'
+import { LANGS, UI as S, t, type L } from '../i18n'
 import { setState, useVillage, getState, type CameraMode } from '../store'
 import {
   DuskIcon,
@@ -41,9 +42,9 @@ function IconButton({
   )
 }
 
-const MODES: Array<{ id: CameraMode; label: string; icon: React.ReactNode }> = [
-  { id: 'tour', label: 'Tham quan theo điểm', icon: <RouteIcon /> },
-  { id: 'roam', label: 'Tự do khám phá', icon: <WalkIcon /> },
+const MODES: Array<{ id: CameraMode; label: L; icon: React.ReactNode }> = [
+  { id: 'tour', label: S.modeTour, icon: <RouteIcon /> },
+  { id: 'roam', label: S.modeRoam, icon: <WalkIcon /> },
 ]
 
 export function UI() {
@@ -52,6 +53,7 @@ export function UI() {
   const hotspot = useVillage((s) => s.hotspot)
   const audioOn = useVillage((s) => s.audioOn)
   const perfOn = useVillage((s) => s.perfOn)
+  const lang = useVillage((s) => s.lang)
 
   const toggleAudio = useCallback(() => {
     const next = !getState().audioOn
@@ -102,20 +104,19 @@ export function UI() {
         <div className="pointer-events-auto flex min-w-0 flex-col gap-2">
           <div className="panel rounded-xl px-2.5 py-2">
             <h1 className="font-display text-[0.88rem] leading-tight font-bold tracking-tight whitespace-nowrap text-white sm:text-[0.92rem]">
-              Làng Rau Trà Quế
+              {/* Màn hẹp dùng tên ngắn, nếu không tên đầy đủ chiếm hết chỗ
+                  và bị nhóm nút bên phải đè lên */}
+              <span className="sm:hidden">{t(S.villageNameShort, lang)}</span>
+              <span className="hidden sm:inline">{t(S.villageName, lang)}</span>
             </h1>
             <p className="text-[0.58rem] tracking-[0.08em] whitespace-nowrap text-leaf-300/75 uppercase sm:text-[0.62rem]">
-              Hội An · Quảng Nam
-              <span className="hidden sm:inline"> · Tour 3D</span>
+              {t(S.subtitle, lang)}
+              <span className="hidden sm:inline">{t(S.subtitleTail, lang)}</span>
             </p>
           </div>
 
           {/* Chuyển chế độ camera */}
-          <div
-            className="panel flex gap-0.5 rounded-xl p-1"
-            role="group"
-            aria-label="Chế độ di chuyển"
-          >
+          <div className="panel flex gap-0.5 rounded-xl p-1" role="group" aria-label={t(S.modeGroup, lang)}>
             {MODES.map((m) => (
               <button
                 key={m.id}
@@ -123,8 +124,8 @@ export function UI() {
                 onClick={() => setState({ mode: m.id })}
                 aria-pressed={mode === m.id}
                 // Màn hình hẹp chỉ hiện icon, nên nhãn phải nằm ở aria-label
-                aria-label={m.label}
-                title={m.label}
+                aria-label={t(m.label, lang)}
+                title={t(m.label, lang)}
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.68rem] font-semibold whitespace-nowrap transition ${
                   mode === m.id
                     ? 'bg-leaf-500/30 text-white ring-1 ring-leaf-300/35'
@@ -132,7 +133,7 @@ export function UI() {
                 }`}
               >
                 {m.icon}
-                <span className="hidden sm:inline">{m.label}</span>
+                <span className="hidden sm:inline">{t(m.label, lang)}</span>
               </button>
             ))}
           </div>
@@ -140,33 +141,61 @@ export function UI() {
 
         {/* Bốn nút phải nằm gọn một hàng ở bề ngang 393px, nếu xuống dòng
             thì chúng đè lên nhãn giờ bên dưới */}
-        <div className="pointer-events-auto flex shrink-0 justify-end gap-1.5 sm:gap-2">
-          <IconButton label={`Ánh sáng: ${preset.label} (${preset.caption})`} onClick={toggleTime}>
+        <div className="pointer-events-auto flex shrink-0 flex-col items-end gap-2">
+          <div className="flex justify-end gap-1.5 sm:gap-2">
+          <IconButton
+            label={`${t(S.light, lang)}: ${t(preset.caption, lang)}`}
+            onClick={toggleTime}
+          >
             {timeOfDay === 'morning' ? <SunIcon /> : <DuskIcon />}
           </IconButton>
-          <IconButton label="Tiếng nền gió và nước" active={audioOn} onClick={toggleAudio}>
+          <IconButton label={t(S.sound, lang)} active={audioOn} onClick={toggleAudio}>
             {audioOn ? <SoundOnIcon /> : <SoundOffIcon />}
           </IconButton>
           <IconButton
-            label="Bảng hiệu năng"
+            label={t(S.perf, lang)}
             active={perfOn}
             onClick={() => setState({ perfOn: !perfOn })}
           >
             <GaugeIcon />
           </IconButton>
-          <IconButton label="Hướng dẫn" onClick={() => setState({ helpOpen: true })}>
+          <IconButton label={t(S.help, lang)} onClick={() => setState({ helpOpen: true })}>
             <HelpIcon />
           </IconButton>
-        </div>
-      </div>
+          </div>
 
-      {/* Nhãn thời điểm trong ngày. Trên điện thoại chỗ này chật nên bỏ,
-          icon mặt trời / hoàng hôn đã nói đủ. */}
-      <div
-        className="panel pointer-events-none fixed right-3 z-20 hidden rounded-lg px-2.5 py-1 text-[0.62rem] font-medium text-white/65 sm:block"
-        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 3.6rem)' }}
-      >
-        {preset.caption}
+          {/* Hàng thứ hai: nhãn thời điểm và nút chuyển ngôn ngữ */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+            <span className="panel hidden rounded-lg px-2.5 py-1.5 text-[0.62rem] font-medium whitespace-nowrap text-white/65 sm:block">
+              {t(preset.caption, lang)}
+            </span>
+            <div
+              className="panel flex items-center gap-0.5 rounded-xl p-1"
+              role="group"
+              aria-label={t(S.language, lang)}
+            >
+              {LANGS.map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setState({ lang: l.id })}
+                  aria-pressed={lang === l.id}
+                  // Nội dung nút chỉ là "VI" / "EN", quá cụt với trình đọc
+                  // màn hình, nên tên đầy đủ phải nằm ở aria-label
+                  aria-label={t(l.full, lang)}
+                  title={t(l.full, lang)}
+                  className={`rounded-lg px-2 py-1.5 text-[0.68rem] font-bold tracking-wide transition ${
+                    lang === l.id
+                      ? 'bg-leaf-500/30 text-white ring-1 ring-leaf-300/35'
+                      : 'text-white/45 hover:text-white/80'
+                  }`}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* ------------------------------ thanh dưới ------------------------------ */}
@@ -176,7 +205,7 @@ export function UI() {
       >
         {mode === 'tour' ? (
           <nav
-            aria-label="Các điểm tham quan"
+            aria-label={t(S.navLabel, lang)}
             className="pointer-events-auto panel flex max-w-full gap-1 overflow-x-auto rounded-2xl p-1.5"
             style={{ scrollSnapType: 'x mandatory' }}
           >
@@ -201,18 +230,14 @@ export function UI() {
                   aria-hidden="true"
                 />
                 <span className="tabular-nums opacity-45">{i + 1}</span>
-                {spot.short}
+                {t(spot.short, lang)}
               </button>
             ))}
           </nav>
         ) : (
           <p className="panel pointer-events-none rounded-full px-3.5 py-1.5 text-center text-[0.68rem] text-white/60">
-            <span className="hidden sm:inline">
-              W A S D để đi · kéo chuột để ngắm · bấm vào luống rau để tưới
-            </span>
-            <span className="sm:hidden">
-              Cần lái để đi · quét để ngắm · chạm luống rau để tưới
-            </span>
+            <span className="hidden sm:inline">{t(S.roamHintDesktop, lang)}</span>
+            <span className="sm:hidden">{t(S.roamHintTouch, lang)}</span>
           </p>
         )}
       </div>

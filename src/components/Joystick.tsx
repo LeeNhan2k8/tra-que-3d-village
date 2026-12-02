@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pad } from '../controls/input'
+import { UI, t } from '../i18n'
+import { useVillage } from '../store'
 
 const RADIUS = 52
 
@@ -9,6 +11,7 @@ const RADIUS = 52
  */
 export function Joystick() {
   const base = useRef<HTMLDivElement>(null)
+  const lang = useVillage((s) => s.lang)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
   const active = useRef<number | null>(null)
 
@@ -43,7 +46,7 @@ export function Joystick() {
     <div
       ref={base}
       role="application"
-      aria-label="Cần lái di chuyển"
+      aria-label={t(UI.joystick, lang)}
       onPointerDown={(e) => {
         e.preventDefault()
         e.stopPropagation()

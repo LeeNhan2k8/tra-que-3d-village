@@ -1,3 +1,4 @@
+import { UI, t } from '../i18n'
 import { useVillage } from '../store'
 
 function tone(fps: number): string {
@@ -13,6 +14,7 @@ export function PerfHUD() {
   const calls = useVillage((s) => s.drawCalls)
   const tris = useVillage((s) => s.triangles)
   const quality = useVillage((s) => s.quality)
+  const lang = useVillage((s) => s.lang)
 
   if (!on) return null
 
@@ -24,22 +26,24 @@ export function PerfHUD() {
       aria-live="off"
     >
       <div className="mb-1 text-[9px] font-semibold tracking-[0.12em] text-leaf-300/70 uppercase">
-        Hiệu năng
+        {t(UI.perfTitle, lang)}
       </div>
       <dl className="grid grid-cols-[auto_auto] gap-x-2.5 gap-y-0.5 text-white/85">
         <dt className="text-white/50">FPS</dt>
         <dd className={`text-right font-semibold tabular-nums ${tone(fps)}`}>{fps || '—'}</dd>
 
-        <dt className="text-white/50">Lệnh vẽ</dt>
+        <dt className="text-white/50">{t(UI.perfCalls, lang)}</dt>
         <dd className="text-right tabular-nums">{calls || '—'}</dd>
 
-        <dt className="text-white/50">Tam giác</dt>
+        <dt className="text-white/50">{t(UI.perfTris, lang)}</dt>
         <dd className="text-right tabular-nums">
           {tris ? `${(tris / 1000).toFixed(0)}k` : '—'}
         </dd>
 
-        <dt className="text-white/50">Mức</dt>
-        <dd className="text-right">{quality === 'high' ? 'Cao' : 'Nhẹ'}</dd>
+        <dt className="text-white/50">{t(UI.perfQuality, lang)}</dt>
+        <dd className="text-right">
+          {t(quality === 'high' ? UI.qualityHigh : UI.qualityLow, lang)}
+        </dd>
       </dl>
     </div>
   )

@@ -1,28 +1,11 @@
 import { HERBS } from '../textures/leaves'
+import { HELP_DESKTOP, HELP_MOBILE, UI, t } from '../i18n'
 import { setState, useVillage } from '../store'
 import { CloseIcon } from './icons'
 
-const DESKTOP = [
-  ['W A S D hoặc ◀ ▲ ▼ ▶', 'Đi lại trong làng'],
-  ['Giữ Shift', 'Đi nhanh hơn'],
-  ['Kéo chuột', 'Quay hướng nhìn'],
-  ['Lăn chuột', 'Tiến gần / lùi xa (chế độ tham quan)'],
-  ['Bấm vào luống rau', 'Gánh nước tới tưới'],
-  ['1 … 8', 'Nhảy tới điểm tham quan'],
-  ['F', 'Bật / tắt bảng hiệu năng'],
-  ['M', 'Bật / tắt tiếng nền'],
-  ['L', 'Đổi sáng sớm / hoàng hôn'],
-]
-
-const MOBILE = [
-  ['Cần lái góc dưới bên trái', 'Đi lại trong làng'],
-  ['Quét một ngón', 'Quay hướng nhìn'],
-  ['Chụm hai ngón', 'Tiến gần / lùi xa'],
-  ['Chạm vào luống rau', 'Gánh nước tới tưới'],
-]
-
 export function HelpPanel() {
   const open = useVillage((s) => s.helpOpen)
+  const lang = useVillage((s) => s.lang)
   if (!open) return null
 
   return (
@@ -40,16 +23,14 @@ export function HelpPanel() {
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h2 id="help-title" className="font-display text-lg font-bold text-white">
-              Cách khám phá làng
+              {t(UI.helpTitle, lang)}
             </h2>
-            <p className="mt-0.5 text-xs text-white/55">
-              Dùng được cả trên máy tính và điện thoại.
-            </p>
+            <p className="mt-0.5 text-xs text-white/55">{t(UI.helpSub, lang)}</p>
           </div>
           <button
             type="button"
             onClick={() => setState({ helpOpen: false })}
-            aria-label="Đóng hướng dẫn"
+            aria-label={t(UI.helpClose, lang)}
             className="tap-safe grid place-items-center rounded-lg text-white/50 transition hover:text-white"
           >
             <CloseIcon />
@@ -58,15 +39,15 @@ export function HelpPanel() {
 
         <section className="mb-4">
           <h3 className="mb-2 text-[10px] font-semibold tracking-[0.14em] text-leaf-300 uppercase">
-            Máy tính
+            {t(UI.helpDesktop, lang)}
           </h3>
           <dl className="space-y-1.5">
-            {DESKTOP.map(([k, v]) => (
-              <div key={k} className="flex items-baseline gap-3 text-[0.8rem]">
+            {HELP_DESKTOP.map(([key, what]) => (
+              <div key={key} className="flex items-baseline gap-3 text-[0.8rem]">
                 <dt className="w-[11.5rem] shrink-0 font-mono text-[0.72rem] text-leaf-300/90">
-                  {k}
+                  {key}
                 </dt>
-                <dd className="text-white/70">{v}</dd>
+                <dd className="text-white/70">{t(what, lang)}</dd>
               </div>
             ))}
           </dl>
@@ -74,13 +55,15 @@ export function HelpPanel() {
 
         <section className="mb-4 border-t border-white/[0.08] pt-4">
           <h3 className="mb-2 text-[10px] font-semibold tracking-[0.14em] text-leaf-300 uppercase">
-            Điện thoại / máy tính bảng
+            {t(UI.helpMobile, lang)}
           </h3>
           <dl className="space-y-1.5">
-            {MOBILE.map(([k, v]) => (
-              <div key={k} className="flex items-baseline gap-3 text-[0.8rem]">
-                <dt className="w-[11.5rem] shrink-0 text-[0.72rem] text-leaf-300/90">{k}</dt>
-                <dd className="text-white/70">{v}</dd>
+            {HELP_MOBILE.map(([gesture, what]) => (
+              <div key={gesture.vi} className="flex items-baseline gap-3 text-[0.8rem]">
+                <dt className="w-[11.5rem] shrink-0 text-[0.72rem] text-leaf-300/90">
+                  {t(gesture, lang)}
+                </dt>
+                <dd className="text-white/70">{t(what, lang)}</dd>
               </div>
             ))}
           </dl>
@@ -88,7 +71,7 @@ export function HelpPanel() {
 
         <section className="border-t border-white/[0.08] pt-4">
           <h3 className="mb-2 text-[10px] font-semibold tracking-[0.14em] text-leaf-300 uppercase">
-            Bốn giống rau trên luống
+            {t(UI.helpHerbs, lang)}
           </h3>
           <ul className="grid grid-cols-2 gap-1.5">
             {HERBS.map((h) => (
@@ -103,7 +86,7 @@ export function HelpPanel() {
                 />
                 <span className="min-w-0">
                   <span className="block text-[0.78rem] font-semibold text-white/90">
-                    {h.name}
+                    {t(h.name, lang)}
                   </span>
                   <span className="block truncate text-[0.62rem] italic text-white/40">
                     {h.latin}
@@ -115,8 +98,7 @@ export function HelpPanel() {
         </section>
 
         <p className="mt-4 border-t border-white/[0.08] pt-3 text-[0.68rem] leading-relaxed text-white/40">
-          Toàn bộ mô hình, vật liệu và tiếng nền trong trang này được sinh ra bằng code ngay
-          lúc chạy — không tải tệp 3D, ảnh hay âm thanh nào từ bên ngoài.
+          {t(UI.helpFoot, lang)}
         </p>
       </div>
     </div>

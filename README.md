@@ -27,6 +27,17 @@ Tám điểm tham quan, dựng theo các địa điểm có thật trong làng:
 Trên các luống có bốn giống rau chính, mỗi giống một dáng lá và màu riêng:
 **húng quế**, **tía tô**, **rau răm** và **diếp cá**.
 
+## Ngôn ngữ
+
+Trang có hai thứ tiếng: **tiếng Việt** và **tiếng Anh**. Nút `VI / EN` nằm ở thanh
+trên cùng. Lần đầu mở, trang tự chọn theo ngôn ngữ trình duyệt; sau đó nhớ lựa chọn
+của bạn trong `localStorage` và đặt lại `<html lang>` cho đúng.
+
+Tên riêng giữ nguyên tiếng Việt ở cả hai bản — Trà Quế, Đế Võng, Cầu Bông, Tam Hữu,
+húng quế, tía tô, rau răm, diếp cá. Dịch chúng ra thì mất đúng cái thứ người ta tới
+đây để tìm. Tấm biển gỗ ở cổng làng trong mô hình cũng vẫn là chữ Việt, vì ngoài đời
+nó là như vậy.
+
 ## Cách điều khiển
 
 **Máy tính**

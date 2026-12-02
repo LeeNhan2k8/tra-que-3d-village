@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { L } from '../i18n'
 
 /**
  * Lá của bốn giống rau chính ở Trà Quế được vẽ bằng Canvas 2D path.
@@ -12,7 +13,9 @@ export type HerbId = 'hung-que' | 'tia-to' | 'rau-ram' | 'diep-ca'
 export interface HerbSpec {
   id: HerbId
   /** Tên hiển thị trong UI. */
-  name: string
+  name: L
+  /** Chú thích ngắn về dáng lá. */
+  note: L
   /** Tên khoa học, cho thẻ thông tin. */
   latin: string
   /** Màu đại diện dùng cho chú giải và tint từng cây. */
@@ -44,7 +47,8 @@ export interface HerbSpec {
 export const HERBS: HerbSpec[] = [
   {
     id: 'hung-que',
-    name: 'Húng quế',
+    name: { vi: 'Húng quế', en: 'Sweet basil' },
+    note: { vi: 'Lá xanh bóng', en: 'Glossy green leaf' },
     latin: 'Ocimum basilicum',
     swatch: '#6fb254',
     height: 0.34,
@@ -61,7 +65,8 @@ export const HERBS: HerbSpec[] = [
   },
   {
     id: 'tia-to',
-    name: 'Tía tô',
+    name: { vi: 'Tía tô', en: 'Perilla' },
+    note: { vi: 'Mặt lá tím thẫm', en: 'Deep purple face' },
     latin: 'Perilla frutescens',
     swatch: '#8e4068',
     height: 0.3,
@@ -78,7 +83,8 @@ export const HERBS: HerbSpec[] = [
   },
   {
     id: 'rau-ram',
-    name: 'Rau răm',
+    name: { vi: 'Rau răm', en: 'Vietnamese coriander' },
+    note: { vi: 'Lá nhọn viền nâu', en: 'Narrow, dark chevron' },
     latin: 'Persicaria odorata',
     swatch: '#569646',
     height: 0.26,
@@ -95,7 +101,8 @@ export const HERBS: HerbSpec[] = [
   },
   {
     id: 'diep-ca',
-    name: 'Diếp cá',
+    name: { vi: 'Diếp cá', en: 'Fish mint' },
+    note: { vi: 'Lá hình tim mép đỏ', en: 'Heart-shaped, red edge' },
     latin: 'Houttuynia cordata',
     swatch: '#74ad51',
     height: 0.22,

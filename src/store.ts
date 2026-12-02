@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Lang } from './i18n'
 
 export type CameraMode = 'tour' | 'roam'
 export type TimeOfDay = 'morning' | 'sunset'
@@ -19,6 +20,7 @@ export interface VillageState {
   drawCalls: number
   triangles: number
   quality: Quality
+  lang: Lang
 }
 
 /**
@@ -35,6 +37,20 @@ const prefersLowPower = (() => {
   return (coarse && narrow) || fewCores
 })()
 
+const LANG_KEY = 'tra-que-lang'
+
+/** Nhớ lựa chọn của lần trước; chưa có thì đoán theo ngôn ngữ trình duyệt. */
+function initialLang(): Lang {
+  try {
+    const saved = localStorage.getItem(LANG_KEY)
+    if (saved === 'vi' || saved === 'en') return saved
+  } catch {
+    // Cửa sổ ẩn danh hoặc trình duyệt chặn lưu trữ — bỏ qua, dùng mặc định
+  }
+  const nav = typeof navigator !== 'undefined' ? navigator.language : ''
+  return nav.toLowerCase().startsWith('vi') ? 'vi' : 'en'
+}
+
 let state: VillageState = {
   started: false,
   mode: 'tour',
@@ -48,7 +64,12 @@ let state: VillageState = {
   drawCalls: 0,
   triangles: 0,
   quality: prefersLowPower ? 'low' : 'high',
+  lang: initialLang(),
 }
+
+// index.html ghi cứng lang="vi". Nếu lần mở đầu tiên rơi vào tiếng Anh thì
+// thuộc tính ấy sai ngay từ đầu, nên đồng bộ một lần lúc khởi tạo.
+if (typeof document !== 'undefined') document.documentElement.lang = state.lang
 
 const listeners = new Set<() => void>()
 
@@ -66,6 +87,15 @@ export function setState(patch: Partial<VillageState>): void {
   }
   if (!changed) return
   state = { ...state, ...patch }
+
+  if (patch.lang) {
+    try {
+      localStorage.setItem(LANG_KEY, patch.lang)
+    } catch {
+      // Không lưu được thì vẫn đổi ngôn ngữ cho phiên này
+    }
+    if (typeof document !== 'undefined') document.documentElement.lang = patch.lang
+  }
   for (const fn of listeners) fn()
 }
 

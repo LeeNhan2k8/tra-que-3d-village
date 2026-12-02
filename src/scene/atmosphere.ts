@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import type { TimeOfDay } from '../store'
+import type { L } from '../i18n'
 
 /**
  * Hai thời điểm trong ngày của làng rau. Mọi giá trị đều được nội suy
  * mượt khi người dùng bật/tắt, nên không có cú nhảy ánh sáng nào.
  */
 export interface AtmoPreset {
-  label: string
-  caption: string
+  label: L
+  caption: L
   /** Hướng từ gốc toạ độ tới mặt trời. */
   sunDir: THREE.Vector3
   sunColor: THREE.Color
@@ -28,8 +29,8 @@ export interface AtmoPreset {
 
 export const PRESETS: Record<TimeOfDay, AtmoPreset> = {
   morning: {
-    label: 'Sáng sớm',
-    caption: '6:30 · Nắng mai',
+    label: { vi: 'Sáng sớm', en: 'Early morning' },
+    caption: { vi: '6:30 · Nắng mai', en: '6:30 · Morning sun' },
     sunDir: new THREE.Vector3(0.94, 0.22, 0.26).normalize(),
     sunColor: new THREE.Color('#ffe3bc'),
     sunIntensity: 2.15,
@@ -47,8 +48,8 @@ export const PRESETS: Record<TimeOfDay, AtmoPreset> = {
     exposure: 1,
   },
   sunset: {
-    label: 'Hoàng hôn',
-    caption: '17:00 · Chiều tà',
+    label: { vi: 'Hoàng hôn', en: 'Sunset' },
+    caption: { vi: '17:00 · Chiều tà', en: '17:00 · Late light' },
     sunDir: new THREE.Vector3(-0.92, 0.27, -0.28).normalize(),
     sunColor: new THREE.Color('#ffb173'),
     sunIntensity: 1.95,
