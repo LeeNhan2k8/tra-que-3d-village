@@ -8,10 +8,17 @@ import { withParent, type Part } from './merge'
  * vào đúng chỗ bằng withParent.
  */
 
-const HOUSE = { w: 9.4, d: 7.2, h: 3.1, pitch: 0.52, cols: 26, rows: 5 }
+const HOUSE = { w: 9.4, d: 7.2, h: 3.1, pitch: 0.42, cols: 30, rows: 5 }
+/** Đỉnh tường, tính cả bệ đá kê chân. */
+const WALL_TOP = 0.34 + HOUSE.h
 /** Mái nhô ra khỏi tường 0,75 m để che nước mưa tạt vào vách vôi. */
 const RUN = HOUSE.d / 2 + 0.75
-const RIDGE = HOUSE.h + 0.35
+/**
+ * Nóc phải bằng đỉnh tường CỘNG độ cao của dốc mái. Đặt nóc chỉ nhỉnh hơn
+ * tường vài chục phân thì mái dốc xuống chui vào trong tường, và chỉ còn
+ * một vệt ngói sát nóc nhô lên được.
+ */
+const RIDGE = WALL_TOP + RUN * Math.tan(HOUSE.pitch)
 
 /* --------------------------- Cổng làng Trà Quế --------------------------- */
 
@@ -247,10 +254,10 @@ function shrineParts(): Part[] {
     ...[-1, 1].map((sz) => ({
       geo: new THREE.BoxGeometry(3.3, 0.12, 1.5),
       mat: 'tile' as const,
-      pos: [0, 2.68, sz * 0.58] as [number, number, number],
+      pos: [0, 2.84, sz * 0.58] as [number, number, number],
       rot: [sz * 0.5, 0, 0] as [number, number, number],
     })),
-    { geo: new THREE.BoxGeometry(3.4, 0.17, 0.2), mat: 'tile', pos: [0, 2.95, 0] },
+    { geo: new THREE.BoxGeometry(3.4, 0.17, 0.2), mat: 'tile', pos: [0, 3.11, 0] },
     // Lư hương đá trước miếu
     { geo: new THREE.CylinderGeometry(0.34, 0.4, 0.44, 12), mat: 'stone', pos: [0, 0.52, 2.1] },
   ]
@@ -262,7 +269,8 @@ function shrineParts(): Part[] {
       pos: [sx * 1.3, 1.35, 1.0],
     })
   }
-  return withParent(parts, VILLAGE.shrinePos, Math.PI)
+  // Hốc thờ quay ra ruộng, đúng như lời thuyết minh
+  return withParent(parts, VILLAGE.shrinePos, -Math.PI / 2)
 }
 
 /**
@@ -282,10 +290,10 @@ function pavilionParts(): Part[] {
     ...[-1, 1].map((sz) => ({
       geo: new THREE.BoxGeometry(W + 0.9, 0.14, D * 0.66),
       mat: 'thatch' as const,
-      pos: [0, H + 0.48, sz * (D * 0.26)] as [number, number, number],
+      pos: [0, H + 0.95, sz * (D * 0.26)] as [number, number, number],
       rot: [sz * 0.42, 0, 0] as [number, number, number],
     })),
-    { geo: new THREE.CylinderGeometry(0.1, 0.1, W + 1.1, 8), mat: 'wood', pos: [0, H + 0.76, 0], rot: [0, 0, Math.PI / 2] },
+    { geo: new THREE.CylinderGeometry(0.1, 0.1, W + 1.1, 8), mat: 'wood', pos: [0, H + 1.08, 0], rot: [0, 0, Math.PI / 2] },
   ]
 
   // Sáu cột gỗ đỡ mái
@@ -364,11 +372,16 @@ function farmhouseParts(): Part[] {
     { geo: new THREE.BoxGeometry(3, 0.2, 1.2), mat: 'stone', pos: [0, 0.1, d / 2 + 0.78] },
   ]
 
-  // Hai đầu hồi, che khoảng trống hình tam giác dưới mái
+  // Hai đầu hồi, bịt khoảng trống giữa đỉnh tường và hai mặt dốc mái.
+  // Đỉnh hồi phải nằm đúng trên đường dốc, nếu không nó hoặc hở ra trời
+  // hoặc đâm xuyên qua lớp ngói.
+  const eaveAtWall = RIDGE - (d / 2) * Math.tan(HOUSE.pitch)
   const gable = new THREE.Shape()
-  gable.moveTo(-d / 2, h + 0.34)
-  gable.lineTo(d / 2, h + 0.34)
-  gable.lineTo(0, RIDGE + 0.1)
+  gable.moveTo(-d / 2, WALL_TOP - 0.15)
+  gable.lineTo(d / 2, WALL_TOP - 0.15)
+  gable.lineTo(d / 2, eaveAtWall)
+  gable.lineTo(0, RIDGE + 0.06)
+  gable.lineTo(-d / 2, eaveAtWall)
   gable.closePath()
   for (const side of [1, -1]) {
     parts.push({
@@ -396,11 +409,13 @@ function farmhouseParts(): Part[] {
   }
 
   // Hai cột hiên đỡ mái nhô
+  const colH = RIDGE - (d / 2 + 0.62) * Math.tan(HOUSE.pitch)
   for (const cx of [-3.4, 3.4]) {
     parts.push({
-      geo: new THREE.CylinderGeometry(0.15, 0.17, 3.2, 10),
+      // Cột hiên phải vươn tới đúng mặt dốc mái ở chỗ nó đứng
+      geo: new THREE.CylinderGeometry(0.15, 0.17, colH, 10),
       mat: 'wood',
-      pos: [cx, 1.6, d / 2 + 0.62],
+      pos: [cx, colH / 2, d / 2 + 0.62],
     })
   }
 

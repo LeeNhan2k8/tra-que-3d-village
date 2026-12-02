@@ -22,7 +22,7 @@ function TileRoof() {
   const total = ROOF.cols * ROOF.rows * 2 * 2
 
   const geo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.17, 0.17, 1.02, 9, 1, true, 0, Math.PI)
+    const g = new THREE.CylinderGeometry(0.185, 0.185, 1.04, 9, 1, true, 0, Math.PI)
     g.rotateX(Math.PI / 2)
     return g
   }, [])
@@ -62,7 +62,7 @@ function TileRoof() {
 
           qRoll.setFromAxisAngle(zAxis, Math.PI)
           q.copy(qFlip).multiply(qSlope).multiply(qRoll)
-          p.set(-halfW + (col + 1) * pitchX, y + 0.2, z)
+          p.set(-halfW + (col + 1) * pitchX, y + 0.15, z)
           mesh.setMatrixAt(i++, m.compose(p, q, s))
         }
       }

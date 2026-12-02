@@ -124,7 +124,7 @@ export const HOTSPOTS: Hotspot[] = [
       { label: 'Thời điểm đẹp', value: 'Chiều tà' },
     ],
     accent: '#c89a74',
-    camera: [17, 6, -1],
+    camera: [16.5, 4.6, -9],
     target: [26.5, 1.5, -9],
   },
   {
